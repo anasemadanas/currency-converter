@@ -1,11 +1,6 @@
--- Smart Currency Converter database.
--- Re-runnable: drops and recreates the tables (all data is lost).
 
-CREATE DATABASE IF NOT EXISTS smart_currency CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE smart_currency;
-
-DROP TABLE IF EXISTS conversions;
-DROP TABLE IF EXISTS users;
+-- Smart Currency Converter - Base Schema
+-- Import into the selected Wasmer database.
 
 CREATE TABLE users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -29,9 +24,16 @@ CREATE TABLE conversions (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_user_id (user_id),
     INDEX idx_created_at (created_at),
-    CONSTRAINT fk_conversions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    CONSTRAINT fk_conversions_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- Default admin / admin12345. Change it after first login (Forgot password).
 INSERT INTO users (username, email, password_hash, role)
-VALUES ('admin', 'admin@example.com', '$2y$10$WjnrjUiQjEIMhK7DaOcQW.A32/HJ37r1T.UlyUI31Sx1f.Qeni4yi', 'admin');
+VALUES (
+    'admin',
+    'admin@example.com',
+    '$2y$10$WjnrjUiQjEIMhK7DaOcQW.A32/HJ37r1T.UlyUI31Sx1f.Qeni4yi',
+    'admin'
+);
