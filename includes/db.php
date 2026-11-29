@@ -1,27 +1,38 @@
+
 <?php
 require_once __DIR__ . "/../config.php";
 
-// Return values are checked by hand, so mysqli should not throw.
 mysqli_report(MYSQLI_REPORT_OFF);
 
-$conn = mysqli_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+$conn = mysqli_connect(
+    DB_HOST,
+    DB_USER,
+    DB_PASS,
+    DB_NAME,
+    DB_PORT
+);
+
 if (!$conn) {
-    die("Database connection failed. Is MySQL running?");
+    error_log("Database connection failed: " . mysqli_connect_error());
+    die("Database connection failed. Please try again later.");
 }
+
 mysqli_set_charset($conn, "utf8mb4");
-// Keep MySQL's NOW() in the same time zone as PHP's date().
+
 mysqli_query($conn, "SET time_zone = '" . date("P") . "'");
 
-// Runs a prepared statement and returns it, or false on failure.
 function db_run($conn, $sql, $types = "", $params = [])
 {
     $stmt = mysqli_prepare($conn, $sql);
+
     if (!$stmt) {
         return false;
     }
+
     if ($types !== "") {
         mysqli_stmt_bind_param($stmt, $types, ...$params);
     }
+
     return mysqli_stmt_execute($stmt) ? $stmt : false;
 }
 
