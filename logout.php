@@ -9,5 +9,5 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 
 csrf_check();
 logout_user();
-header("Location: login.php");
+header("Location: index.php");
 exit;

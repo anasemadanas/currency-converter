@@ -14,13 +14,25 @@ $error = "";
 if (isset($_POST["username"], $_POST["password"])) {
     csrf_check();
     $username = trim($_POST["username"]);
-    $found = find_user_by_username($conn, $username);
-    if ($found && password_verify($_POST["password"], $found["password_hash"])) {
-        login_user($found);
-        header("Location: index.php");
-        exit;
+    $allowed = login_attempt_allowed();
+    if ($allowed === null) {
+        $error = "Sign-in is temporarily unavailable. Please try again later.";
+    } elseif (!$allowed) {
+        $error = "Too many failed sign-in attempts. Please try again in 15 minutes.";
+    } else {
+        $found = find_user_by_username($conn, $username);
+        if (!$found || !password_verify($_POST["password"], $found["password_hash"])) {
+            record_login_failure();
+            $error = "Invalid username or password.";
+        } elseif (!empty($found["verification_token_hash"])) {
+            $error = "Please verify your email before signing in.";
+        } else {
+            clear_login_failures();
+            login_user($found);
+            header("Location: dashboard.php");
+            exit;
+        }
     }
-    $error = "Invalid username or password.";
 }
 
 $page_title = "Login";
@@ -29,7 +41,7 @@ include "includes/header.php";
 
 <section class="hero">
     <h1>Welcome Back</h1>
-    <p>Log in to convert currencies and see your history.</p>
+    <p>Sign in to access your dashboard and account history.</p>
 </section>
 
 <section class="converter-card auth-card">

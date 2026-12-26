@@ -8,6 +8,9 @@ CREATE TABLE users (
     email VARCHAR(128) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('admin', 'user') NOT NULL DEFAULT 'user',
+    email_verified_at DATETIME NULL,
+    verification_token_hash CHAR(64) NULL,
+    verification_expires DATETIME NULL,
     reset_token_hash CHAR(64) NULL,
     reset_expires DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP

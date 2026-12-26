@@ -5,6 +5,8 @@ const DB_HOST = "localhost";
 const DB_USER = "root";
 const DB_PASS = "";
 const DB_NAME = "smart_currency";
+const APP_BASE_URL = "http://localhost:8000";
+const MAIL_FROM = "no-reply@example.com";
 
 // XAMPP's php.ini defaults to Europe/Berlin; set your local zone so times display correctly.
 date_default_timezone_set("Asia/Amman");

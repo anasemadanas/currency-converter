@@ -14,7 +14,8 @@ $conn = mysqli_connect(
 
 if (!$conn) {
     error_log("Database connection failed: " . mysqli_connect_error());
-    die("Database connection failed. Please try again later.");
+    http_response_code(503);
+    exit("Database connection failed. Please try again later.");
 }
 
 mysqli_set_charset($conn, "utf8mb4");

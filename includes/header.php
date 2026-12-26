@@ -17,29 +17,29 @@ $page = basename($_SERVER["SCRIPT_NAME"]);
         <span class="brand-name">Smart Currency Converter</span>
     </div>
 
-    <?php if ($user): ?>
-        <nav class="navigation">
-            <a href="index.php" class="nav-link<?= $page === "index.php" ? " active" : "" ?>">
-                <span class="nav-icon">⌂</span> Home
-            </a>
-            <a href="logs.php" class="nav-link<?= $page === "logs.php" ? " active" : "" ?>">
-                <span class="nav-icon">◷</span> Logs
-            </a>
+    <nav class="navigation" aria-label="Main navigation">
+        <a href="index.php" class="nav-link<?= $page === "index.php" ? " active" : "" ?>">
+            <span class="nav-icon" aria-hidden="true">⌂</span> Converter
+        </a>
+        <?php if ($user): ?>
+            <a href="dashboard.php" class="nav-link<?= $page === "dashboard.php" ? " active" : "" ?>">Dashboard</a>
+            <a href="logs.php" class="nav-link<?= $page === "logs.php" ? " active" : "" ?>">History</a>
+            <a href="profile.php" class="nav-link<?= $page === "profile.php" ? " active" : "" ?>">Profile</a>
+            <a href="subscription.php" class="nav-link<?= $page === "subscription.php" ? " active" : "" ?>">Plan</a>
             <?php if ($user["role"] === "admin"): ?>
-                <a href="admin.php" class="nav-link<?= $page === "admin.php" ? " active" : "" ?>">
-                    <span class="nav-icon">⚙</span> Admin
-                </a>
+                <a href="admin.php" class="nav-link<?= $page === "admin.php" ? " active" : "" ?>">Admin</a>
             <?php endif; ?>
             <span class="nav-divider"></span>
-            <span class="user-menu">
-                <span class="user-icon">👤</span> <?= htmlentities($user["username"]) ?>
-            </span>
+            <span class="user-menu"><span class="user-icon" aria-hidden="true">👤</span> <?= htmlentities($user["username"]) ?></span>
             <form method="post" action="logout.php">
                 <?= csrf_field() ?>
                 <button type="submit" class="nav-link">Logout</button>
             </form>
-        </nav>
-    <?php endif; ?>
+        <?php else: ?>
+            <a href="login.php" class="nav-link<?= $page === "login.php" ? " active" : "" ?>">Login</a>
+            <a href="register.php" class="nav-link<?= $page === "register.php" ? " active" : "" ?>">Register</a>
+        <?php endif; ?>
+    </nav>
 </header>
 
 <main class="main-content">

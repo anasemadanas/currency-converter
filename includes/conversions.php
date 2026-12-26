@@ -24,3 +24,60 @@ function list_conversions($conn, $user_id)
     }
     return db_fetch_all(db_run($conn, $sql . " WHERE c.user_id = ?" . $order, "i", [$user_id]));
 }
+
+function count_conversions($conn, $user_id, $currency = "")
+{
+    $sql = "SELECT COUNT(*) AS total FROM conversions";
+    $types = "";
+    $params = [];
+    $where = [];
+
+    if ($user_id !== null) {
+        $where[] = "user_id = ?";
+        $types .= "i";
+        $params[] = $user_id;
+    }
+    if ($currency !== "") {
+        $where[] = "(from_currency = ? OR to_currency = ?)";
+        $types .= "ss";
+        $params[] = $currency;
+        $params[] = $currency;
+    }
+    if ($where) {
+        $sql .= " WHERE " . implode(" AND ", $where);
+    }
+
+    $row = db_fetch_one(db_run($conn, $sql, $types, $params));
+    return (int) ($row["total"] ?? 0);
+}
+
+function search_conversions($conn, $user_id, $currency, $sort, $limit, $offset)
+{
+    $sql = "SELECT c.*, u.username FROM conversions c JOIN users u ON u.id = c.user_id";
+    $types = "";
+    $params = [];
+    $where = [];
+
+    if ($user_id !== null) {
+        $where[] = "c.user_id = ?";
+        $types .= "i";
+        $params[] = $user_id;
+    }
+    if ($currency !== "") {
+        $where[] = "(c.from_currency = ? OR c.to_currency = ?)";
+        $types .= "ss";
+        $params[] = $currency;
+        $params[] = $currency;
+    }
+    if ($where) {
+        $sql .= " WHERE " . implode(" AND ", $where);
+    }
+
+    $order = $sort === "asc" ? "ASC" : "DESC";
+    $sql .= " ORDER BY c.created_at " . $order . ", c.id " . $order . " LIMIT ? OFFSET ?";
+    $types .= "ii";
+    $params[] = $limit;
+    $params[] = $offset;
+
+    return db_fetch_all(db_run($conn, $sql, $types, $params));
+}
